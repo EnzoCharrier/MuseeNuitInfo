@@ -1,0 +1,113 @@
+/* Styles de la page d'accueil. Chargé APRÈS charte.css : il complète, il ne remplace pas. */
+
+:root {
+  /* Versions plus foncées de l'or et de la pierre pour le TEXTE (contraste AA sur fond crème) */
+  --lien: #7A5F1C;
+  --texte-doux: #6B665D;
+  --sable: #EFEAE0;
+}
+a { color: var(--lien); }
+.theme-casino a { color: var(--casino-or); }
+
+.skip { position: absolute; left: -999px; top: 0; z-index: 100; padding: var(--space-3) var(--space-5);
+  background: var(--musee-texte); color: var(--musee-fond); }
+.skip:focus { left: var(--space-4); top: var(--space-4); }
+
+/* ---------- En-tête ---------- */
+.site-header { position: sticky; top: 0; z-index: 50; border-bottom: var(--filet-fin);
+  background: color-mix(in srgb, var(--musee-fond) 92%, transparent); backdrop-filter: blur(8px); }
+.site-header__in { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5);
+  flex-wrap: wrap; padding-block: var(--space-4); }
+.logo { display: flex; align-items: center; gap: var(--space-3); color: var(--musee-texte); text-decoration: none;
+  font: 700 var(--fs-md)/1.1 var(--font-titre); }
+.nav { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
+.nav a { color: var(--musee-texte); text-decoration: none; font-size: var(--fs-sm); }
+.nav a:hover { color: var(--lien); text-decoration: underline; text-underline-offset: 0.3em; }
+.nav .nav__casino { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4);
+  border: var(--filet-or); color: var(--lien); }
+
+/* ---------- Héro ---------- */
+.hero { position: relative; overflow: hidden; padding-block: var(--space-9) var(--space-8); }
+.hero__annee { position: absolute; right: -1vw; top: 50%; transform: translateY(-50%); pointer-events: none; user-select: none;
+  font: 700 clamp(9rem, 30vw, 30rem)/0.8 var(--font-titre); font-variant-numeric: tabular-nums;
+  color: transparent; -webkit-text-stroke: 1.5px var(--musee-accent); opacity: 0.6;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 65%); mask-image: linear-gradient(90deg, transparent 0%, #000 65%); }
+.hero__txt { position: relative; max-width: 44rem; }
+.hero h1 { font-size: clamp(3rem, 7vw, 5.75rem); letter-spacing: -0.01em; }
+.hero__lead { font: 500 var(--fs-md)/1.5 var(--font-titre); font-size: clamp(1.25rem, 2.2vw, 1.6rem); color: var(--musee-texte); }
+.hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-6); }
+.btn--discret { border-color: var(--musee-ligne); }
+
+/* ---------- Sections ---------- */
+.section { padding-block: var(--space-8); }
+.section--sable { background: var(--sable); }
+.section__tete { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6); margin-bottom: var(--space-6); }
+.section__tete h2 { margin: 0; }
+.section__tete p { margin: 0; color: var(--texte-doux); }
+
+/* Salles : plan du musée en lignes */
+.salles, .visites { list-style: none; margin: 0; padding: 0; }
+.salles { border-top: var(--filet-or); }
+.salle { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) auto; gap: var(--space-5);
+  align-items: baseline; padding: var(--space-5) 0; border-bottom: var(--filet-fin);
+  transition: padding-left var(--duree-base) var(--ease), border-color var(--duree-base) var(--ease); }
+.salle:hover, .salle:focus-within { padding-left: var(--space-4); border-bottom-color: var(--musee-accent); }
+.salle h3 { margin: 0; font-size: var(--fs-lg); }
+.salle h3 a { color: var(--musee-texte); text-decoration: none; }
+.salle h3 a:hover { color: var(--lien); }
+.salle p { margin: 0; }
+.salle .cartel { border: 0; padding: 0; margin-top: var(--space-1); }
+.salle__meta { font-size: var(--fs-sm); color: var(--texte-doux); text-align: right; }
+@media (max-width: 760px) {
+  .salle { grid-template-columns: 1fr; gap: var(--space-2); }
+  .salle__meta { text-align: left; }
+}
+
+/* Frise */
+.frise__annees { display: flex; gap: var(--space-2); overflow-x: auto; border-bottom: var(--filet-or); }
+.frise__an { flex: none; padding: var(--space-3) var(--space-4); border: 0; border-bottom: 4px solid transparent; background: none;
+  color: var(--texte-doux); font: 600 var(--fs-md) var(--font-titre); cursor: pointer; }
+.frise__an:hover { color: var(--musee-texte); }
+.frise__an[aria-pressed="true"] { color: var(--musee-texte); border-bottom-color: var(--musee-accent); }
+.frise__event { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-7); align-items: center; padding-top: var(--space-7); }
+.frise__grand { margin: 0; font: 700 clamp(5rem, 14vw, 11rem)/0.85 var(--font-titre); color: transparent;
+  -webkit-text-stroke: 1.5px var(--musee-accent); }
+.frise__tag { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-3); }
+.frise__event .cartel { border: 0; padding: 0; }
+.tag { padding: 0.15rem 0.6rem; font-size: var(--fs-xs); font-weight: 600; border: 1px solid var(--musee-texte); color: var(--musee-texte); }
+.tag--imagine { background: var(--musee-texte); color: var(--musee-fond); }
+@media (max-width: 760px) { .frise__event { grid-template-columns: 1fr; gap: var(--space-4); } }
+
+/* Visites : trois colonnes séparées par des filets */
+.visites { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: var(--filet-or); }
+.visites li { padding: var(--space-5) var(--space-5) var(--space-5) 0; }
+.visites li + li { padding-left: var(--space-5); border-left: var(--filet-fin); }
+.visites h3 { margin-bottom: var(--space-1); font-size: var(--fs-lg); }
+.visites .cartel { border: 0; padding: 0; margin-bottom: var(--space-3); }
+@media (max-width: 700px) { .visites li + li { padding-left: 0; border-left: 0; border-top: var(--filet-fin); } }
+
+/* ---------- Teaser casino : le musée « bascule » ---------- */
+.casino { --carte-largeur: 210px; background: var(--feutrine); color: var(--texte); padding-block: var(--space-8); }
+.casino__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-7); align-items: center; }
+.casino .enseigne-neon { font-size: clamp(2.2rem, 5vw, 3.8rem); margin-bottom: var(--space-4); }
+.casino__note { font-size: var(--fs-sm); color: var(--texte-doux); }
+.casino__cartes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-5); }
+.casino__cartes .carte:nth-child(2) { margin-top: var(--space-6); }
+@media (max-width: 860px) { .casino__in { grid-template-columns: 1fr; } }
+
+/* Cartes : tilt 3D sur les deux axes (complète charte.css) */
+.carte { cursor: pointer; }
+.carte:not(.est-retournee) .carte__inner { transform: rotateX(var(--tilt-x)) rotateY(calc(180deg + var(--tilt-y))); }
+.carte.est-retournee .carte__inner { transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)); }
+.carte__nom { margin: 0; }
+.carte__image { display: grid; place-items: center; }
+.carte__image span { font-size: 4.5rem; color: var(--casino-or); text-shadow: var(--halo-or); }
+.carte__auteur { flex: 1; text-align: center; }
+.carte__monogramme { font: 400 5rem/1 var(--font-deco); color: var(--casino-or); text-shadow: var(--halo-or); }
+
+/* ---------- Pied de page ---------- */
+.site-footer { border-top: var(--filet-fin); padding-block: var(--space-6); font-size: var(--fs-sm); color: var(--texte-doux); }
+.site-footer__in { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4) var(--space-7); }
+.site-footer p { margin: 0; }
+.site-footer strong { color: var(--musee-texte); }

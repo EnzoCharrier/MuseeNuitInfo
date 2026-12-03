@@ -1,0 +1,475 @@
+/* ==========================================================================
+   CHARTE GRAPHIQUE — Site du musée + page Casino (TCG des œuvres)
+   Deux univers, un même ADN : l'or et la serif.
+   Utilisation :
+     - Site du musée   → <body> (thème par défaut)
+     - Page casino     → <body class="theme-casino">
+   Polices Google Fonts à charger dans le <head> :
+   https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&family=Limelight&family=Bungee&family=Monoton&display=swap
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. CONSTANTES (design tokens)
+   ========================================================================== */
+:root {
+  /* ---------- Couleurs : univers musée ---------- */
+  --musee-fond:        #F7F4EE; /* Blanc muséal */
+  --musee-texte:       #1A1A1A; /* Encre */
+  --musee-secondaire:  #8A857B; /* Pierre */
+  --musee-accent:      #B8923A; /* Or patiné */
+  --musee-ligne:       #E2DDD3; /* Gris sable */
+
+  /* ---------- Couleurs : univers casino ---------- */
+  --casino-tapis:      #0B3D2E; /* Tapis vert profond */
+  --casino-nuit:       #0A0A0F; /* Nuit de casino */
+  --casino-velours:    #8E1B2E; /* Rouge velours */
+  --casino-or:         #FFD34E; /* Or brillant */
+  --casino-magenta:    #FF2E93; /* Néon 1 */
+  --casino-cyan:       #2EF2FF; /* Néon 2 */
+  --casino-ivoire:     #FFF8E7; /* Texte */
+
+  /* ---------- Raretés des cartes ---------- */
+  --rarete-commune:    #A8693A; /* Bronze */
+  --rarete-rare:       #C9CED6; /* Argent */
+  --rarete-epique:     #FFD34E; /* Or */
+  --rarete-legendaire: linear-gradient(
+    115deg, #ff2e93, #ffd34e, #2ef2a0, #2ef2ff, #9a5bff, #ff2e93
+  );
+
+  /* ---------- Enseignes (catégories d'œuvres) ---------- */
+  --enseigne-peinture:  #1A1A1A; /* ♠ */
+  --enseigne-sculpture: #C0182F; /* ♥ */
+  --enseigne-photo:     #C0182F; /* ♦ */
+  --enseigne-deco:      #1A1A1A; /* ♣ */
+
+  /* ---------- Typographie ---------- */
+  --font-titre:        "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-texte:        "Inter", "DM Sans", system-ui, sans-serif;
+  --font-deco:         "Limelight", "Poiret One", "Cormorant Garamond", serif;
+  --font-neon:         "Monoton", "Limelight", cursive;
+  --font-chiffres:     "Bungee", "Bebas Neue", Impact, sans-serif;
+
+  --fs-xs:   0.75rem;
+  --fs-sm:   0.875rem;
+  --fs-base: 1rem;
+  --fs-md:   1.25rem;
+  --fs-lg:   1.75rem;
+  --fs-xl:   2.5rem;
+  --fs-2xl:  clamp(2.75rem, 6vw, 4.5rem);
+
+  --lh-texte:  1.65;
+  --lh-titre:  1.1;
+  --ls-cartel: 0.14em; /* petites capitales espacées (cartels d'œuvre) */
+
+  /* ---------- Espacements ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 5rem;
+  --space-9: 8rem;
+
+  /* ---------- Mise en page ---------- */
+  --largeur-page:    1200px;
+  --largeur-lecture: 68ch;
+  --radius-musee:    0;      /* coins carrés */
+  --radius-carte:    14px;   /* carte TCG */
+  --radius-jeton:    999px;
+
+  /* ---------- Filets ---------- */
+  --filet-fin:    1px solid var(--musee-ligne);
+  --filet-or:     1px solid var(--musee-accent);
+
+  /* ---------- Carte TCG (ratio 63 × 88 mm) ---------- */
+  --carte-ratio:   63 / 88;
+  --carte-largeur: 260px;
+
+  /* ---------- Mouvements ---------- */
+  --duree-rapide: 150ms;
+  --duree-base:   300ms;
+  --duree-lente:  700ms;
+  --ease:         cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* ---------- Variables « actives » (changent selon le thème) ---------- */
+  --fond:        var(--musee-fond);
+  --texte:       var(--musee-texte);
+  --texte-doux:  var(--musee-secondaire);
+  --accent:      var(--musee-accent);
+  --ligne:       var(--musee-ligne);
+  --radius:      var(--radius-musee);
+  --font-h:      var(--font-titre);
+}
+
+
+/* ==========================================================================
+   2. THÈME CASINO : le musée « bascule »
+   ========================================================================== */
+.theme-casino {
+  --fond:        var(--casino-tapis);
+  --texte:       var(--casino-ivoire);
+  --texte-doux:  color-mix(in srgb, var(--casino-ivoire) 70%, transparent);
+  --accent:      var(--casino-or);
+  --ligne:       color-mix(in srgb, var(--casino-or) 45%, transparent);
+  --radius:      var(--radius-carte);
+  --font-h:      var(--font-deco);
+
+  /* Halos néon */
+  --halo-or:      0 0 6px #fff6, 0 0 14px var(--casino-or), 0 0 32px #ffd34e88;
+  --halo-magenta: 0 0 6px #fff6, 0 0 14px var(--casino-magenta), 0 0 32px #ff2e9388;
+  --halo-cyan:    0 0 6px #fff6, 0 0 14px var(--casino-cyan), 0 0 32px #2ef2ff88;
+
+  /* Texture feutrine du tapis */
+  --feutrine:
+    radial-gradient(circle at 50% 0%, #0f5a43 0%, transparent 60%),
+    repeating-linear-gradient(45deg, #ffffff06 0 2px, transparent 2px 4px),
+    var(--casino-tapis);
+}
+
+
+/* ==========================================================================
+   3. BASE
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--font-texte);
+  font-size: var(--fs-base);
+  line-height: var(--lh-texte);
+  -webkit-font-smoothing: antialiased;
+  transition: background var(--duree-lente) var(--ease),
+              color var(--duree-base) var(--ease);
+}
+
+.theme-casino body,
+body.theme-casino { background: var(--feutrine); }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-h);
+  line-height: var(--lh-titre);
+  font-weight: 600;
+  margin: 0 0 var(--space-4);
+}
+h1 { font-size: var(--fs-2xl); }
+h2 { font-size: var(--fs-xl); }
+h3 { font-size: var(--fs-lg); }
+
+p { max-width: var(--largeur-lecture); margin: 0 0 var(--space-4); }
+
+a { color: var(--accent); text-underline-offset: 0.25em; }
+
+.conteneur {
+  width: min(100% - 2 * var(--space-5), var(--largeur-page));
+  margin-inline: auto;
+}
+
+/* Focus clavier visible dans les deux univers */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================================
+   4. COMPOSANTS MUSÉE
+   ========================================================================== */
+
+/* Cartel d'œuvre : petites capitales espacées */
+.cartel {
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-cartel);
+  text-transform: uppercase;
+  color: var(--texte-doux);
+  border-top: var(--filet-fin);
+  padding-top: var(--space-3);
+}
+
+.filet { border: 0; border-top: var(--filet-fin); margin: var(--space-7) 0; }
+
+/* Grille aérée d'œuvres */
+.grille-oeuvres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-6);
+}
+
+.grille-oeuvres img {
+  width: 100%;
+  display: block;
+  border-radius: var(--radius-musee);
+}
+
+/* Bouton musée : sobre, filet fin */
+.btn {
+  display: inline-block;
+  padding: var(--space-3) var(--space-6);
+  font: 500 var(--fs-sm) var(--font-texte);
+  letter-spacing: 0.06em;
+  color: var(--texte);
+  background: transparent;
+  border: var(--filet-or);
+  border-radius: var(--radius-musee);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--duree-base) var(--ease),
+              color var(--duree-base) var(--ease);
+}
+.btn:hover { background: var(--musee-accent); color: var(--musee-fond); }
+
+
+/* ==========================================================================
+   5. COMPOSANTS CASINO
+   ========================================================================== */
+
+/* Enseigne néon */
+.enseigne-neon {
+  font-family: var(--font-neon);
+  font-size: var(--fs-2xl);
+  color: var(--casino-magenta);
+  text-shadow: var(--halo-magenta, 0 0 12px var(--casino-magenta));
+  animation: neon-scintille 5s infinite;
+}
+
+/* Cadre à ampoules (marquee) */
+.marquee {
+  position: relative;
+  padding: var(--space-6);
+  border: 3px double var(--casino-or);
+  border-radius: var(--radius-carte);
+  background: color-mix(in srgb, var(--casino-nuit) 60%, transparent);
+}
+.marquee::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: calc(var(--radius-carte) + 6px);
+  background:
+    radial-gradient(circle, var(--casino-or) 2.5px, transparent 3px) 0 0 / 22px 22px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  padding: 9px;
+  animation: ampoules 1.4s steps(2) infinite;
+  pointer-events: none;
+}
+
+/* Bouton jeton / plaque dorée */
+.theme-casino .btn,
+.btn-jeton {
+  font-family: var(--font-chiffres);
+  font-size: var(--fs-md);
+  letter-spacing: 0.04em;
+  color: var(--casino-nuit);
+  background: linear-gradient(180deg, #fff0a8, var(--casino-or) 45%, #c99a1c);
+  border: 2px solid #fff3b8;
+  border-radius: var(--radius-jeton);
+  box-shadow: 0 4px 0 #8a6a10, 0 8px 18px #0008, inset 0 1px 0 #fff9;
+  transition: transform var(--duree-rapide) var(--ease),
+              box-shadow var(--duree-rapide) var(--ease);
+}
+.theme-casino .btn:hover,
+.btn-jeton:hover { background: linear-gradient(180deg, #fff6c8, var(--casino-or)); color: var(--casino-nuit); transform: translateY(-2px); }
+.theme-casino .btn:active,
+.btn-jeton:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a6a10, 0 3px 8px #0008; }
+
+/* Compteur de jetons */
+.compteur-jetons {
+  font-family: var(--font-chiffres);
+  color: var(--casino-or);
+  text-shadow: var(--halo-or);
+}
+
+
+/* ==========================================================================
+   6. CARTE TCG
+   Structure HTML attendue :
+   <article class="carte carte--rare" data-enseigne="peinture">
+     <div class="carte__inner">
+       <div class="carte__face carte__face--avant">
+         <header class="carte__nom">La Joconde</header>
+         <img class="carte__image" src="…" alt="…">
+         <footer class="carte__pied">
+           <span class="carte__enseigne">♠</span>
+           <span class="carte__auteur">Léonard de Vinci, 1503</span>
+           <span class="carte__numero">042/350</span>
+         </footer>
+       </div>
+       <div class="carte__face carte__face--dos"></div>
+     </div>
+   </article>
+   Classes de rareté : carte--commune | carte--rare | carte--epique | carte--legendaire
+   ========================================================================== */
+.carte {
+  --bordure: var(--rarete-commune);
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  width: var(--carte-largeur);
+  aspect-ratio: var(--carte-ratio);
+  perspective: 900px;
+  font-family: var(--font-texte);
+  color: var(--casino-ivoire);
+}
+
+.carte__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform var(--duree-base) var(--ease);
+}
+
+/* Retournement (classe ajoutée en JS quand la carte est révélée) */
+.carte.est-retournee .carte__inner { transform: rotateY(180deg); }
+
+.carte__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 5px solid var(--bordure);
+  border-radius: var(--radius-carte);
+  background: var(--casino-nuit);
+  backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: 0 10px 30px #000a;
+}
+
+.carte__nom {
+  font-family: var(--font-deco);
+  font-size: var(--fs-md);
+  text-align: center;
+  padding: var(--space-1) var(--space-2);
+  background: color-mix(in srgb, var(--casino-velours) 80%, #000);
+  border: 1px solid var(--casino-or);
+  border-radius: 6px;
+}
+
+.carte__image {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: cover;
+  border: 2px solid var(--casino-or);
+  border-radius: 6px;
+}
+
+.carte__pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--fs-xs);
+}
+.carte__enseigne { font-size: var(--fs-lg); line-height: 1; }
+.carte__numero   { font-family: var(--font-chiffres); color: var(--casino-or); }
+
+/* Enseignes */
+.carte[data-enseigne="peinture"]  .carte__enseigne { color: var(--casino-ivoire); }
+.carte[data-enseigne="sculpture"] .carte__enseigne { color: #ff5a6e; }
+.carte[data-enseigne="photo"]     .carte__enseigne { color: #ff5a6e; }
+.carte[data-enseigne="deco"]      .carte__enseigne { color: var(--casino-ivoire); }
+
+/* Dos de carte : monogramme sur velours + losanges */
+.carte__face--dos {
+  transform: rotateY(180deg);
+  align-items: center;
+  justify-content: center;
+  border-color: var(--casino-or);
+  background:
+    linear-gradient(45deg,  #ffffff10 25%, transparent 25% 75%, #ffffff10 75%) 0 0 / 28px 28px,
+    linear-gradient(-45deg, #ffffff10 25%, transparent 25% 75%, #ffffff10 75%) 0 0 / 28px 28px,
+    var(--casino-velours);
+}
+/* Le dos est affiché par défaut : on retourne pour voir la face avant */
+.carte:not(.est-retournee) .carte__inner { transform: rotateY(180deg) rotateX(var(--tilt-x)); }
+.carte.est-retournee .carte__inner       { transform: rotateY(0deg) rotateX(var(--tilt-x)); }
+
+/* ---------- Raretés ---------- */
+.carte--commune    { --bordure: var(--rarete-commune); }
+.carte--rare       { --bordure: var(--rarete-rare); }
+.carte--epique     { --bordure: var(--rarete-epique); }
+
+.carte--rare .carte__face--avant::after,
+.carte--epique .carte__face--avant::after {
+  /* reflet qui balaie la carte */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, #ffffff40 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  transition: background-position var(--duree-lente) var(--ease);
+}
+.carte--rare:hover .carte__face--avant::after,
+.carte--epique:hover .carte__face--avant::after { background-position: -50% 0; }
+
+.carte--epique .carte__face--avant { box-shadow: 0 10px 30px #000a, 0 0 18px #ffd34e66; }
+
+.carte--legendaire .carte__face--avant {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--casino-nuit), var(--casino-nuit)) padding-box,
+    var(--rarete-legendaire) border-box;
+  background-size: 100% 100%, 300% 300%;
+  animation: holo 6s linear infinite;
+  box-shadow: 0 10px 30px #000a, var(--halo-or, 0 0 24px var(--casino-or));
+}
+
+
+/* ==========================================================================
+   7. ANIMATIONS
+   ========================================================================== */
+@keyframes neon-scintille {
+  0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; }
+  20%, 63%                    { opacity: 0.55; }
+}
+
+@keyframes ampoules {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.45; }
+}
+
+@keyframes holo {
+  to { background-position: 0 0, 300% 300%; }
+}
+
+@keyframes pluie-jetons {
+  from { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  to   { transform: translateY(110vh) rotate(720deg); opacity: 0.9; }
+}
+
+
+/* ==========================================================================
+   8. ACCESSIBILITÉ : plus de clignotements si l'utilisateur le demande
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ==========================================================================
+   9. RESPONSIVE
+   ========================================================================== */
+@media (max-width: 600px) {
+  :root {
+    --space-8: 3rem;
+    --space-9: 4.5rem;
+    --carte-largeur: 220px;
+  }
+}
