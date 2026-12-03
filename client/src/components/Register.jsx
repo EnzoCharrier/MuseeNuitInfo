@@ -1,41 +1,69 @@
-import React from "react";
-import { useState } from "react";
+import React, { useState } from "react";
 import { api } from "../api.js";
 
-export default function Register() {
+export default function Register({ onSwitch }) {
+  const [nom, setNom] = useState("");
   const [email, setEmail] = useState("");
-  const [motdepasse, setMotdepasse] = useState("");
+  const [mdp, setMdp] = useState("");
   const [erreur, setErreur] = useState("");
+  const [message, setMessage] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErreur("");
+    setMessage("");
     try {
       await api("/register", {
         method: "POST",
-        body: JSON.stringify({ email, motdepasse }),
+        body: JSON.stringify({ nom, email, mdp }),
       });
-      // Rediriger vers la page de connexion ou l'accueil
-    } catch (e) {
-      setErreur(e.message);
+      setMessage("Compte créé, tu peux te connecter !");
+    } catch (err) {
+      setErreur(err.message);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <input
-        type="password"
-        placeholder="Mot de passe"
-        value={motdepasse}
-        onChange={(e) => setMotdepasse(e.target.value)}
-      />
-      {erreur && <p>{erreur}</p>}
-      <button type="submit">S'inscrire</button>
+    <form className="form-register" onSubmit={handleSubmit}>
+      <label>
+        Pseudo
+        <input
+          value={nom}
+          onChange={(e) => setNom(e.target.value)}
+          autoComplete="username"
+          required
+        />
+      </label>
+      <label>
+        Email
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          required
+        />
+      </label>
+      <label>
+        Mot de passe
+        <input
+          type="password"
+          value={mdp}
+          onChange={(e) => setMdp(e.target.value)}
+          autoComplete="new-password"
+          required
+        />
+      </label>
+      {erreur && <p className="form-register__erreur" role="alert">{erreur}</p>}
+      {message && <p className="form-register__message" role="status">{message}</p>}
+      <button className="btn" type="submit">S'inscrire</button>
+      <p className="form-register__bascule">
+        Déjà un compte ?{" "}
+        <button type="button" className="lien-bouton" onClick={onSwitch}>
+          Se connecter
+        </button>
+      </p>
     </form>
+
   );
 }

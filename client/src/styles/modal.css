@@ -1,0 +1,110 @@
+/* ==========================================================================
+   POPUP D'INSCRIPTION (univers musée)
+   ========================================================================== */
+.modal-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: color-mix(in srgb, var(--musee-texte) 65%, transparent);
+  animation: modal-apparition var(--duree-base) var(--ease);
+}
+
+.modal {
+  position: relative;
+  width: min(100%, 440px);
+  padding: var(--space-7) var(--space-6) var(--space-6);
+  background: var(--musee-fond);
+  color: var(--musee-texte);
+  border: var(--filet-or);
+  border-radius: var(--radius-musee);
+  box-shadow: 0 20px 60px #0005;
+}
+
+.modal h2 {
+  font-size: var(--fs-lg);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--filet-fin);
+}
+
+.modal__fermer {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-4);
+  font-size: var(--fs-lg);
+  line-height: 1;
+  color: var(--musee-secondaire);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color var(--duree-base) var(--ease);
+}
+.modal__fermer:hover { color: var(--musee-accent); }
+
+.form-register {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-register label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-cartel);
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
+
+.form-register input {
+  padding: var(--space-3);
+  font: var(--fs-base) var(--font-texte);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--musee-texte);
+  background: transparent;
+  border: var(--filet-fin);
+  border-radius: var(--radius-musee);
+  transition: border-color var(--duree-base) var(--ease);
+}
+.form-register input:focus { border-color: var(--musee-accent); }
+
+.form-register .btn { align-self: flex-start; }
+
+.form-register__erreur {
+  margin: 0;
+  color: var(--enseigne-sculpture);
+  font-size: var(--fs-sm);
+}
+
+@keyframes modal-apparition {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.form-register__message {
+  margin: 0;
+  color: var(--lien);
+  font-size: var(--fs-sm);
+}
+
+.form-register__bascule {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--texte-doux);
+}
+
+.lien-bouton {
+  padding: 0;
+  font: inherit;
+  color: var(--lien);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.lien-bouton:hover { color: var(--musee-accent); }

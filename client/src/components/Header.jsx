@@ -1,4 +1,4 @@
-export default function Header() {
+export default function Header({ utilisateur, onInscription, onConnexion, onDeconnexion }) {
   return (
     <header className="site-header">
       <div className="conteneur site-header__in">
@@ -19,6 +19,23 @@ export default function Header() {
             </svg>
             Salle des jeux
           </a>
+                     {utilisateur ? (
+            <>
+              <span className="nav__utilisateur">{utilisateur.nom}</span>
+              <button type="button" className="btn btn--discret" onClick={onDeconnexion}>
+                Déconnexion
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="btn btn--discret" onClick={onConnexion}>
+                Connexion
+              </button>
+              <button type="button" className="btn" onClick={onInscription}>
+                Inscription
+              </button>
+            </>
+          )}
         </nav>
       </div>
     </header>

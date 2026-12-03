@@ -111,3 +111,4 @@ a { color: var(--lien); }
 .site-footer__in { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4) var(--space-7); }
 .site-footer p { margin: 0; }
 .site-footer strong { color: var(--musee-texte); }
+
