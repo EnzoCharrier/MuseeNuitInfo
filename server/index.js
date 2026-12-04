@@ -10,6 +10,7 @@ import { salles, frise, cartes } from './data.js';
 import authRoutes from './route/auth.js';
 import collectionRoutes from './route/collection.js';
 import contenuRoutes from './route/contenu.js';
+import croupierRoutes from './route/croupierIA.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(__dirname, '../client/dist');
@@ -27,6 +28,7 @@ app.use(express.json());
 app.use('/api', authRoutes);
 app.use('/api', collectionRoutes);
 app.use('/api', contenuRoutes);
+app.use('/api', croupierRoutes);
 
 // Routes des données (data.js) : filet de sécurité.
 // Placées après contenuRoutes : si contenu.js définit déjà ces routes, c'est lui qui répond.

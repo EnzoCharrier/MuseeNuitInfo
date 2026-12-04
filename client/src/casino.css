@@ -55,10 +55,11 @@
   clip-path: polygon(0 0, 100% 0, 100% 18%, 70% 40%, 88% 70%, 100% 100%, 0 100%);
 }
 
-/* Le contenu reste entre les rideaux */
+/* Le contenu reste entre les rideaux.
+   Pas de z-index ici : il créerait un contexte d'empilement qui enfermerait l'overlay du booster
+   (z-index 1000) sous le header (z-index 50) et cacherait son titre et sa consigne. */
 .casino-page > .conteneur {
   position: relative;
-  z-index: 2;
   width: min(100% - 2 * clamp(16px, 7vw, 110px) - 2 * var(--space-4), var(--largeur-page));
   padding-top: calc(var(--space-7) + 24px);
 }
@@ -329,3 +330,28 @@ body.sur-casino .site-footer a { color: var(--casino-or); }
   .machine__corps { padding: var(--space-3); }
   .levier { width: 40px; }
 }
+
+
+/* ---------- 8. Croupier IA ---------- */
+.croupier__badge { margin: 0 0 var(--space-1); font-size: var(--fs-xs); letter-spacing: var(--ls-cartel); color: var(--casino-or); }
+.croupier__dialogue { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+.croupier__suggestions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.croupier__form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.croupier__label { flex-basis: 100%; font-size: var(--fs-sm); color: var(--texte-doux); }
+.croupier__champ {
+  flex: 1;
+  min-width: 180px;
+  padding: var(--space-2) var(--space-4);
+  font: 400 var(--fs-sm) var(--font-texte);
+  color: var(--casino-ivoire);
+  background: color-mix(in srgb, var(--casino-nuit) 70%, transparent);
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius-jeton);
+}
+.croupier__champ:focus-visible { outline: 3px solid var(--casino-or); outline-offset: 2px; }
+.croupier__echange { padding: var(--space-3) var(--space-4); border-left: 3px solid var(--casino-or); background: #00000030; }
+.croupier__echange p { margin: 0; max-width: none; }
+.croupier__question { font-size: var(--fs-sm); color: var(--texte-doux); }
+.tcg-commentaire { max-width: 60ch; margin: 0; text-align: center; color: var(--casino-ivoire); font-style: italic; }
+
+.tcg-jetons { align-self: start; }

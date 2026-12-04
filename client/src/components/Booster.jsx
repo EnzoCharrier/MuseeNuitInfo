@@ -3,6 +3,7 @@ import { api } from "../api.js";
 import CarteTCG, { enseigneDe } from "./CarteTCG.jsx";
 import PluieJetons from "./PluieJetons.jsx";
 import { jouer, estMuet, basculerMuet } from "../sons.js";
+import { enrichir } from "../cartes.js";
 
 const SYMBOLES = ["♠", "♥", "♦", "♣", "7"];
 const REPOS = ["♠", "♥", "♦"];
@@ -20,7 +21,7 @@ function symbolesFinaux(cartes) {
  *  - onOuvert : appelé quand l'overlay est fermé (l'album se recharge)
  *  - onTirage : appelé avec les cartes obtenues, renvoie le texte du bilan (jetons, pari)
  */
-export default function Booster({ onOuvert, onTirage }) {
+export default function Booster({ onOuvert, onTirage, album, commentaire }) {
   const [disponible, setDisponible] = useState(false);
   const [cartes, setCartes] = useState(null);
   const [retournees, setRetournees] = useState([]);
@@ -48,6 +49,8 @@ export default function Booster({ onOuvert, onTirage }) {
   const arretesRef = useRef([false, false, false]);
   const tirageRef = useRef(onTirage);
   tirageRef.current = onTirage;
+  const albumRef = useRef(album);
+  albumRef.current = album;
 
   useEffect(() => {
     api("/booster/statut")
@@ -90,10 +93,10 @@ export default function Booster({ onOuvert, onTirage }) {
       }, 90);
     }
 
-    let obtenues;
+    let brut;
     try {
       // Les rouleaux tournent au moins 1,3 s, même si le serveur répond plus vite
-      [obtenues] = await Promise.all([api("/booster", { method: "POST" }), attendre(1300)]);
+      [brut] = await Promise.all([api("/booster", { method: "POST" }), attendre(1300)]);
     } catch (e) {
       clearInterval(intervalle.current);
       setErreur(e.message);
@@ -103,6 +106,8 @@ export default function Booster({ onOuvert, onTirage }) {
       return;
     }
 
+    // POST /booster ne renvoie que id, rareté (nombre), nom et image : on complète avec l'album
+    const obtenues = enrichir(brut, albumRef.current);
     const finaux = symbolesFinaux(obtenues);
     const aJackpot = obtenues.some((c) => c.rareteNum === 4);
     for (let i = 0; i < 3; i++) {
@@ -279,6 +284,11 @@ export default function Booster({ onOuvert, onTirage }) {
           </div>
 
           {bilan && <p className="tcg-bilan" aria-live="polite">{bilan}</p>}
+          {commentaire && (
+            <p className="tcg-commentaire" aria-live="polite">
+              🎩 {commentaire.charge ? "Le croupier regarde tes cartes…" : commentaire.texte}
+            </p>
+          )}
 
           <div className="tcg-actions">
             {!toutVu && (

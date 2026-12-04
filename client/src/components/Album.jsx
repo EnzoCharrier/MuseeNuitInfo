@@ -4,9 +4,10 @@ import CarteTCG from "./CarteTCG.jsx";
 import Booster from "./Booster.jsx";
 import Croupier from "./Croupier.jsx";
 import PluieJetons from "./PluieJetons.jsx";
-import { analyser, cote, CIBLES, PROBA_MAX } from "../croupier.js";
+import { analyser, cote, CIBLES, PROBA_MAX } from "../probabilites.js";
 import { lireJetons, ecrireJetons, serieActuelle, avancerSerie, gainsDuTirage } from "../jetons.js";
 import { jouer } from "../sons.js";
+import { normaliserAlbum } from "../cartes.js";
 
 export default function Album() {
   const [cartes, setCartes] = useState([]);
@@ -17,12 +18,13 @@ export default function Album() {
   const [serie, setSerie] = useState(serieActuelle);
   const [pari, setPari] = useState({ cible: null, mise: 10 });
   const [pluie, setPluie] = useState(0);
+  const [commentaire, setCommentaire] = useState(null); // null | { charge: true } | { texte }
   const clicsEnseigne = useRef(0);
   const oeufTrouve = useRef(false);
 
   const charger = () =>
     api("/album")
-      .then(setCartes)
+      .then((rows) => { setErreur(""); setCartes(normaliserAlbum(rows)); })
       .catch((e) => setErreur(e.message));
 
   useEffect(() => { charger(); }, []);
@@ -56,8 +58,21 @@ export default function Album() {
 
     ecrireJetons(lireJetons() + gain + net);
     setJetons(lireJetons());
+    commenter(obtenues, jours);
     setPari((p) => ({ ...p, cible: null }));
     return `+${gain} jetons (nouvelles cartes, raretés, série de ${jours} jour${jours > 1 ? "s" : ""}).${phrasePari}`;
+  }
+
+  // Le croupier IA commente le booster (le serveur relit les cartes en base)
+  function commenter(obtenues, jours) {
+    setCommentaire({ charge: true });
+    api("/croupier", {
+      method: "POST",
+      silencieux: true,
+      body: JSON.stringify({ mode: "commentaire", ids: obtenues.map((c) => c.id), jetons: lireJetons(), serie: jours }),
+    })
+      .then((r) => setCommentaire({ texte: r.texte }))
+      .catch(() => setCommentaire(null)); // IA indisponible : on n'affiche simplement rien
   }
 
   // Easter egg : 7 clics sur l'enseigne néon = 777
@@ -84,7 +99,7 @@ export default function Album() {
           <h1 className="enseigne-neon" onClick={enseigneCliquee}>Salle des jeux</h1>
           <p className="tcg-sous-titre">Collectionne les réussites de l’Humanité, une carte à la fois.</p>
         </div>
-        <Booster onOuvert={charger} onTirage={regler} />
+        <Booster onOuvert={charger} onTirage={regler} album={cartes} commentaire={commentaire} />
       </div>
 
       {erreur && <p className="tcg-erreur" role="alert">{erreur}</p>}
@@ -102,7 +117,7 @@ export default function Album() {
           </p>
           <p className="tcg-jetons__note">Jetons virtuels : aucun argent réel.</p>
         </div>
-        <Croupier cartes={cartes} jetons={jetons} pari={pari} onPari={setPari} />
+        <Croupier cartes={cartes} jetons={jetons} serie={serie} pari={pari} onPari={setPari} />
       </div>
 
       <div className="tcg-progression">
