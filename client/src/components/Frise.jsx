@@ -34,6 +34,11 @@ export default function Frise() {
                 <h3>{ev.titre}</h3>
                 <p>{ev.texte}</p>
               </div>
+              {ev.image && (
+                <figure className="frise__visuel">
+                  <img key={ev.id} src={ev.image} alt={`Illustration : ${ev.titre}`} />
+                </figure>
+              )}
             </article>
           </>
         )}

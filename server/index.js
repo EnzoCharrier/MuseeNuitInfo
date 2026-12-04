@@ -1,4 +1,3 @@
-
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -10,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { salles, frise, cartes } from './data.js';
 import authRoutes from './route/auth.js';
 import collectionRoutes from './route/collection.js';
+import contenuRoutes from './route/contenu.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(__dirname, '../client/dist');
@@ -23,18 +23,20 @@ app.disable('x-powered-by');
 app.use(cors({ origin: 'http://localhost:5173' }));
 app.use(express.json());
 
-// Routes des données
+// Routes d'authentification, de collection et de contenu
+app.use('/api', authRoutes);
+app.use('/api', collectionRoutes);
+app.use('/api', contenuRoutes);
+
+// Routes des données (data.js) : filet de sécurité.
+// Placées après contenuRoutes : si contenu.js définit déjà ces routes, c'est lui qui répond.
 app.get('/api/salles', (_req, res) => res.json(salles));
 app.get('/api/frise', (_req, res) => res.json(frise));
 app.get('/api/cartes', (_req, res) => res.json(cartes));
 
-// Routes d'authentification et de collection
-app.use('/api', authRoutes);
-app.use('/api', collectionRoutes);
-
 // Gestion des routes API inexistantes
 app.use('/api', (_req, res) => {
-    res.status(404).json({ erreur: 'Introuvable' });
+    res.status(404).json({ error: 'Introuvable' });
 });
 
 // Production : Express sert le build React

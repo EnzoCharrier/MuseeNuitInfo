@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import Salles from './components/Salles.jsx';
@@ -8,6 +9,7 @@ import Footer from './components/Footer.jsx';
 import Register from './components/Register.jsx';
 import Login from './components/Login.jsx';
 import Modal from './components/Modal.jsx';
+import Parcours from './components/Parcours.jsx';
 
 // Relit l'utilisateur sauvegardé au chargement de la page
 function utilisateurSauvegarde() {
@@ -19,7 +21,18 @@ function utilisateurSauvegarde() {
   }
 }
 
-export default function App() {
+function Accueil() {
+  return (
+    <>
+      <Hero />
+      <Salles />
+      <Frise />
+      <Visites />
+    </>
+  );
+}
+
+function Site() {
   const [modale, setModale] = useState(null); // null | "inscription" | "connexion"
   const [utilisateur, setUtilisateur] = useState(utilisateurSauvegarde);
   const fermer = () => setModale(null);
@@ -47,10 +60,11 @@ export default function App() {
         onDeconnexion={handleDeconnexion}
       />
       <main id="contenu">
-        <Hero />
-        <Salles />
-        <Frise />
-        <Visites />
+        <Routes>
+          <Route path="/" element={<Accueil />} />
+          <Route path="/salles/:id" element={<Parcours />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
       <Footer />
 
@@ -65,5 +79,13 @@ export default function App() {
         </Modal>
       )}
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Site />
+    </BrowserRouter>
   );
 }

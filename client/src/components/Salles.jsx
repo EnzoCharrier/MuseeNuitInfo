@@ -1,4 +1,5 @@
 import { useApi } from '../hooks/useApi.js';
+import { Link } from 'react-router-dom';
 
 export default function Salles() {
   const { data, error } = useApi('/api/salles');
@@ -16,7 +17,7 @@ export default function Salles() {
             {data.map((s) => (
               <li key={s.id} className="salle">
                 <div>
-                  <h3><a href={`/salles/${s.id}`}>{s.nom}</a></h3>
+                  <h3><Link to={`/salles/${s.id}`}>{s.nom}</Link></h3>
                   <p className="cartel">{s.theme}</p>
                 </div>
                 <p>{s.description}</p>

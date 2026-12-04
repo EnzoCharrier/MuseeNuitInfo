@@ -2,9 +2,38 @@ import express from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import db from '../db.js';
- 
+
 const router = express.Router();
- 
+
+// ---------- Inscription ----------
+router.post('/register', async (req, res) => {
+    const { nom, email, mdp } = req.body;
+
+    if (!nom || !email || !mdp) {
+        return res.status(400).json({ error: 'Champs manquants' });
+    }
+    if (mdp.length < 8) {
+        return res.status(400).json({ error: 'Mot de passe trop court (8 caractères min.)' });
+    }
+
+    try {
+        const hash = await bcrypt.hash(mdp, 10);
+        await db.query(
+            'INSERT INTO utilisateur (nom, email, mdp) VALUES (?, ?, ?)',
+            [nom, email.toLowerCase().trim(), hash]
+        );
+        res.status(201).json({ ok: true });
+
+    } catch (error) {
+        console.error('Erreur inscription :', error);
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(400).json({ error: 'Nom ou email déjà utilisé' });
+        }
+        res.status(500).json({ error: 'Erreur serveur' });
+    }
+});
+
+// ---------- Connexion ----------
 router.post('/login', async (req, res) => {
     const { email, mdp } = req.body;
 
@@ -40,5 +69,5 @@ router.post('/login', async (req, res) => {
         res.status(500).json({ error: 'Erreur serveur' });
     }
 });
- 
+
 export default router;

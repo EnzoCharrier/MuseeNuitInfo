@@ -1,7 +1,7 @@
-
 import express from 'express';
 import db from '../db.js';
 import auth from '../middleware/auth.js';
+import { RARETES } from '../format.js';
 
 const router = express.Router();
 
@@ -27,22 +27,24 @@ function tirerRarete() {
 router.get('/collection', auth, async (req, res) => {
     try {
         const [rows] = await db.query(
-            `SELECT c.id, c.rarete, p.quantite, i.nom, i.description, i.annee, i.image, i.thematique
+            `SELECT c.id, c.rarete, p.quantite,
+                    i.nom, i.description, i.annee, i.image,
+                    t.nom AS thematique
              FROM possede p
              JOIN carte c ON c.id = p.id_carte
              JOIN invention i ON i.id = c.id_invention
+             LEFT JOIN thematique t ON t.id = i.id_thematique
              WHERE p.id_utilisateur = ?`,
             [req.userId]
         );
 
-        res.json(rows);
+        res.json(rows.map((r) => ({ ...r, rarete: RARETES[r.rarete] ?? r.rarete })));
 
     } catch (error) {
         console.error('Erreur collection :', error);
         res.status(500).json({ error: 'Erreur serveur' });
     }
 });
-
 // Ouvrir un booster (1 par jour)
 router.post('/booster', auth, async (req, res) => {
     try {
