@@ -1,6 +1,7 @@
 import { signaler } from './mascotteBus.js';
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+// Développement : API sur le port 3000. Production : Express sert le site ET l'API, donc chemin relatif.
+const API = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "/api" : "http://localhost:3000/api");
 
 export async function api(path, options = {}) {
   const { silencieux, ...fetchOptions } = options; // silencieux : pas de réaction de la mascotte

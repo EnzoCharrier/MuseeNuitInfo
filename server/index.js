@@ -1,5 +1,4 @@
-import dotenv from 'dotenv';
-dotenv.config();
+import 'dotenv/config'; // en premier : db.js et les routes lisent process.env dès leur import
 
 import express from 'express';
 import cors from 'cors';
@@ -14,14 +13,16 @@ import croupierRoutes from './route/croupierIA.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.join(__dirname, '../client/dist');
-const PORT = process.env.PORT || 3000;
+// alwaysdata impose l'IP et le port d'écoute via les variables d'environnement
+const PORT = process.env.PORT || process.env.ALWAYSDATA_HTTPD_PORT || 3000;
+const HOST = process.env.IP || process.env.ALWAYSDATA_HTTPD_IP; // vide en local : toutes les interfaces
 
 const app = express();
 
 app.disable('x-powered-by');
 
 // Middlewares
-app.use(cors({ origin: 'http://localhost:5173' }));
+app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json());
 
 // Routes d'authentification, de collection et de contenu
@@ -49,6 +50,6 @@ app.get('/{*splat}', (_req, res) => {
 });
 
 // Démarrage du serveur
-app.listen(PORT, () => {
-    console.log(`Musée : http://localhost:${PORT}`);
-});
+const demarre = () => console.log(`Musée : http://${HOST ?? 'localhost'}:${PORT}`);
+if (HOST) app.listen(PORT, HOST, demarre);
+else app.listen(PORT, demarre);
