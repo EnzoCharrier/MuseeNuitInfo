@@ -60,4 +60,9 @@ if (process.env.VERCEL) {
     else app.listen(PORT, demarre);
 }
 
+
+app.get('*', (req, res) => {
+    res.sendFile('index.html', { root: '../client/dist' });
+});
+
 export default app;
