@@ -10,6 +10,7 @@ import Register from './components/Register.jsx';
 import Login from './components/Login.jsx';
 import Modal from './components/Modal.jsx';
 import Parcours from './components/Parcours.jsx';
+import Mascotte from './components/Mascotte.jsx';
 
 // Relit l'utilisateur sauvegardé au chargement de la page
 function utilisateurSauvegarde() {
@@ -53,6 +54,7 @@ function Site() {
   return (
     <>
       <a className="skip" href="#contenu">Aller au contenu</a>
+      <Mascotte />
       <Header
         utilisateur={utilisateur}
         onInscription={() => setModale("inscription")}

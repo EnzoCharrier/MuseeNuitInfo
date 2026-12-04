@@ -49,6 +49,7 @@ export default function Register({ onSwitch }) {
         <input
           type="password"
           value={mdp}
+          data-mascotte-min="8"
           onChange={(e) => setMdp(e.target.value)}
           autoComplete="new-password"
           required
@@ -64,6 +65,5 @@ export default function Register({ onSwitch }) {
         </button>
       </p>
     </form>
-
   );
 }
