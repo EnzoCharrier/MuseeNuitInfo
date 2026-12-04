@@ -50,12 +50,14 @@ app.get('/{*splat}', (_req, res) => {
 });
 
 // Démarrage du serveur
-if (process.env.VERCEL) {
-    module.exports = app;
-} else {
-    const demarre = () =>
-        console.log(`Musée : http://${HOST ?? 'localhost'}:${PORT}`);
+const demarre = () =>
+    console.log(`Musée : http://${HOST ?? 'localhost'}:${PORT}`);
 
+if (process.env.VERCEL) {
+    // Vercel récupère l'application via l'export ES Module
+} else {
     if (HOST) app.listen(PORT, HOST, demarre);
     else app.listen(PORT, demarre);
 }
+
+export default app;
