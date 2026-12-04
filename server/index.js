@@ -50,6 +50,12 @@ app.get('/{*splat}', (_req, res) => {
 });
 
 // Démarrage du serveur
-const demarre = () => console.log(`Musée : http://${HOST ?? 'localhost'}:${PORT}`);
-if (HOST) app.listen(PORT, HOST, demarre);
-else app.listen(PORT, demarre);
+if (process.env.VERCEL) {
+    module.exports = app;
+} else {
+    const demarre = () =>
+        console.log(`Musée : http://${HOST ?? 'localhost'}:${PORT}`);
+
+    if (HOST) app.listen(PORT, HOST, demarre);
+    else app.listen(PORT, demarre);
+}
