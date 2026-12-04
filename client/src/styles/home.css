@@ -135,3 +135,27 @@ a { color: var(--lien); }
 .parcours__barre span { display: block; height: 100%; background: var(--musee-accent); transition: width var(--duree-base) var(--ease); }
 .parcours__nav { display: flex; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-6); }
 .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+
+/* Écran de chargement plein page, vert Litha */
+litha-coffee-loader {
+  --lce-text: #fff;
+}
+litha-coffee-loader::part(backdrop) {
+  background: radial-gradient(circle at 50% 38%, #0a7a46 0%, #005f33 55%, #004a28 100%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 0;
+}
+litha-coffee-loader::part(dialog) {
+  --lce-green: #fff;          /* barre, pourcentage et boutons en blanc sur le vert */
+  width: min(100%, 380px);
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  outline: none;              /* supprime le cadre */
+  animation: none;
+}
+litha-coffee-loader::part(machine) {
+  --lce-green: #005f33;       /* la machine garde son vert Litha */
+  height: min(52vh, 340px);
+}

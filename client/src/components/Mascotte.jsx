@@ -45,6 +45,7 @@ function ecrireReglages(reglages) {
 function autorise(r, type) {
   if (r.presence === 'muette') return type === 'demande';
   if (type === 'demande' || type === 'erreur') return true; // aide sollicitée / erreur : toujours utile
+  if (type === 'jeu') return r.presence === 'pleine';      // guidage de la visite-jeu
   if (r.presence === 'reduite') return false;
   if (type === 'clippy') return r.clippy;
   if (type === 'saisie') return true;                       // prévention d'erreur, même en mode discret
@@ -154,62 +155,91 @@ function useChemin() {
 
 // ---------- Visuel ----------
 
-function Visage({ humeur }) {
+// Petits signes d'humeur autour du cœur (la carte n'a plus de visage)
+function Signe({ humeur }) {
   const encre = '#3a2a00';
   if (humeur === 'content') {
     return (
-      <g stroke={encre} strokeWidth="2.4" fill="none" strokeLinecap="round">
-        <path d="M30 42 q3 -4 6 0" /><path d="M44 42 q3 -4 6 0" /><path d="M33 52 q7 8 14 0" />
+      <g>
+        <path d="M0 -4 L1 -1 L4 0 L1 1 L0 4 L-1 1 L-4 0 L-1 -1 Z" transform="translate(46.5 38.5)" fill="#fff" fillOpacity=".95" />
+        <path d="M0 -4 L1 -1 L4 0 L1 1 L0 4 L-1 1 L-4 0 L-1 -1 Z" transform="translate(54 27) scale(.8)" fill="#ffd34d" stroke={encre} strokeWidth=".8" />
+        <path d="M0 -4 L1 -1 L4 0 L1 1 L0 4 L-1 1 L-4 0 L-1 -1 Z" transform="translate(27 59) scale(.7)" fill="#ffd34d" stroke={encre} strokeWidth=".9" />
       </g>
     );
   }
   if (humeur === 'inquiet') {
     return (
-      <g>
-        <circle cx="33" cy="43" r="3" fill={encre} /><circle cx="47" cy="43" r="3" fill={encre} />
-        <path d="M28 36 l9 3 M52 36 l-9 3" stroke={encre} strokeWidth="2" strokeLinecap="round" />
-        <path d="M33 56 q3 -3 6 0 t6 0" stroke={encre} strokeWidth="2" fill="none" strokeLinecap="round" />
-      </g>
+      <text x="54" y="29" textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="Georgia, serif" fill="#ff8a00" stroke={encre} strokeWidth=".6">!</text>
     );
   }
   if (humeur === 'endormi') {
-    return (
-      <g stroke={encre} strokeWidth="2.4" fill="none" strokeLinecap="round">
-        <path d="M29 43 h8" /><path d="M43 43 h8" /><circle cx="40" cy="55" r="2.5" />
-        <text x="60" y="24" fontSize="13" fill="#fff" stroke="none" fontWeight="700">z</text>
-      </g>
-    );
+    return <text x="64" y="20" fontSize="12" fill={encre} fontWeight="700">z</text>;
   }
+  return null;
+}
+
+// Coin de carte (valeur + couleur), dessiné en haut à gauche puis retourné en bas à droite
+const COEUR = 'M0 3 C-5 -1 -3 -4.5 0 -2 C3 -4.5 5 -1 0 3 Z';
+
+function Indice({ encre }) {
   return (
     <g>
-      <circle cx="33" cy="42" r="3" fill={encre} /><circle cx="47" cy="42" r="3" fill={encre} />
-      <path d="M34 52 q6 5 12 0" stroke={encre} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      <text x="24.5" y="26" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="Georgia, serif" fill={encre}>A</text>
+      <path d={COEUR} transform="translate(24.5 32.5)" fill="#c0182f" />
+    </g>
+  );
+}
+
+// Ailes façon Navi : quatre ailes pointues et translucides (2 grandes en haut, 2 petites en bas)
+function Aile({ cote }) {
+  const miroir = cote === 'd' ? 'matrix(-1 0 0 1 80 0)' : undefined;
+  return (
+    <g className={`lumi-aile lumi-aile--${cote}`}>
+      <g transform={miroir}>
+        <g fill="url(#lumi-aile-fond)" stroke="#8cc4f0" strokeWidth=".8" strokeLinejoin="round">
+          <path d="M21 40 C12 40 4 30 2 10 C11 14 20 24 21 40 Z" />
+          <path d="M21 47 C13 47 6 55 5 67 C13 64 20 58 21 47 Z" />
+        </g>
+        <g fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth=".7" strokeLinecap="round">
+          <path d="M21 40 Q8 28 2.5 11" />
+          <path d="M21 47 Q11 54 5.5 66" />
+        </g>
+      </g>
     </g>
   );
 }
 
 function LumiSvg({ humeur }) {
+  const encre = '#3a2a00';
   return (
     <svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true" focusable="false">
       <defs>
-        <radialGradient id="lumi-lueur" cx="50%" cy="45%" r="55%">
-          <stop offset="0%" stopColor="#fff7c2" />
-          <stop offset="60%" stopColor="#ffd34d" />
-          <stop offset="100%" stopColor="#ff9f1c" />
+        <linearGradient id="lumi-papier" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fffdf5" />
+          <stop offset="100%" stopColor="#f5e8c8" />
+        </linearGradient>
+        <linearGradient id="lumi-aile-fond" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#bfe6ff" stopOpacity=".5" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity=".95" />
+        </linearGradient>
+        <radialGradient id="lumi-halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#bfe6ff" stopOpacity=".6" />
+          <stop offset="100%" stopColor="#bfe6ff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <g className="lumi-aile lumi-aile--g">
-        <ellipse cx="20" cy="30" rx="14" ry="8" transform="rotate(-30 20 30)" fill="#bfe3ff" fillOpacity=".75" stroke="#8cc4f0" />
-      </g>
-      <g className="lumi-aile lumi-aile--d">
-        <ellipse cx="60" cy="30" rx="14" ry="8" transform="rotate(30 60 30)" fill="#bfe3ff" fillOpacity=".75" stroke="#8cc4f0" />
-      </g>
-      <path d="M34 24 q-4 -10 -10 -13" stroke="#ffb300" strokeWidth="2" fill="none" strokeLinecap="round" />
-      <path d="M46 24 q4 -10 10 -13" stroke="#ffb300" strokeWidth="2" fill="none" strokeLinecap="round" />
-      <circle cx="24" cy="10" r="2.5" fill="#ffd34d" />
-      <circle cx="56" cy="10" r="2.5" fill="#ffd34d" />
-      <circle cx="40" cy="44" r="22" fill="url(#lumi-lueur)" />
-      <Visage humeur={humeur} />
+
+      {/* Halo de lumière, puis ailes (derrière la carte) */}
+      <circle cx="40" cy="44" r="36" fill="url(#lumi-halo)" />
+      <Aile cote="g" />
+      <Aile cote="d" />
+
+      {/* Carte : As de cœur */}
+      <rect x="18" y="14" width="44" height="63" rx="5" fill="url(#lumi-papier)" stroke={encre} strokeWidth="1.6" />
+      <Indice encre={encre} />
+      <g transform="rotate(180 40 45.5)"><Indice encre={encre} /></g>
+      <path d={COEUR} transform="translate(40 46) scale(3.6)" fill="#c0182f" fillOpacity={humeur === 'endormi' ? 0.5 : 1} />
+
+      <Signe humeur={humeur} />
     </svg>
   );
 }
@@ -277,7 +307,8 @@ export default function Mascotte({ page = null, pages = PAGES_PAR_DEFAUT }) {
   // 2. Erreurs et réussites signalées par l'application
   useEffect(() => {
     const surSignal = (e) => {
-      const { type, message = '', chemin: chemApi = '' } = e.detail || {};
+      const { type, message = '', chemin: chemApi = '', texte = '', demande = false, humeur: humeurJeu = 'neutre' } = e.detail || {};
+      if (type === 'jeu' && texte) parler(texte, { type: demande ? 'demande' : 'jeu', humeur: humeurJeu });
       if (type === 'erreur') parler(aideErreur(message), { type: 'erreur', humeur: 'inquiet' });
       if (type === 'succes') {
         const trouve = SUCCES.find(([re]) => re.test(chemApi));

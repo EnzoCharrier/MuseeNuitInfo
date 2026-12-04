@@ -139,8 +139,8 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  background: var(--musee-fond);
-  color: var(--musee-texte);
+  background: var(--fond);
+  color: var(--texte);
   font-family: var(--font-texte);
   font-size: var(--fs-base);
   line-height: var(--lh-texte);

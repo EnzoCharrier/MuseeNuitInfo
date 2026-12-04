@@ -1,0 +1,331 @@
+/* ==========================================================================
+   CASINO — complément de charte.css et tcg.css (ne redéfinit aucune variable)
+   1. Rideaux et tapis      2. Header / footer rouges (body.sur-casino)
+   3. Machine à sous        4. Levier        5. Jetons et croupier
+   6. Pluie de jetons       7. Responsive
+   ========================================================================== */
+
+/* ---------- 1. Rideaux rouges sur le tapis vert ---------- */
+.casino-page { position: relative; overflow: hidden; }
+
+/* Lambrequin : bandeau de velours en haut de la salle */
+.casino-page::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 40px;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(90deg, #00000040 0 4px, transparent 4px 26px),
+    linear-gradient(180deg, #b01f36, var(--casino-velours) 70%, #5a0d1a);
+  border-bottom: 4px solid var(--casino-or);
+  box-shadow: 0 6px 16px #0009;
+  pointer-events: none;
+}
+
+.rideau {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(16px, 7vw, 110px);
+  z-index: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, #00000050 0 5px, transparent 5px 20px, #ffffff1f 20px 24px, transparent 24px 40px),
+    linear-gradient(90deg, #4a0a15, var(--casino-velours) 55%, #b32239);
+}
+/* Cordon doré qui retient le rideau */
+.rideau::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(40% - 7px);
+  height: 14px;
+  background: linear-gradient(180deg, #fff0a8, var(--casino-or) 50%, #8a6a10);
+  box-shadow: 0 2px 6px #0008;
+}
+.rideau--gauche {
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 18%, 70% 40%, 88% 70%, 100% 100%, 0 100%);
+}
+.rideau--droit {
+  right: 0;
+  transform: scaleX(-1); /* miroir : mêmes plis, pli inverse */
+  clip-path: polygon(0 0, 100% 0, 100% 18%, 70% 40%, 88% 70%, 100% 100%, 0 100%);
+}
+
+/* Le contenu reste entre les rideaux */
+.casino-page > .conteneur {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 2 * clamp(16px, 7vw, 110px) - 2 * var(--space-4), var(--largeur-page));
+  padding-top: calc(var(--space-7) + 24px);
+}
+
+
+/* ---------- 2. Header et footer : plus de bande blanche sur /casino ---------- */
+body.sur-casino .site-header {
+  background: linear-gradient(180deg, #b01f36 0%, var(--casino-velours) 55%, #5a0d1a 100%);
+  color: var(--casino-ivoire);
+  border-bottom: 3px solid var(--casino-or);
+  box-shadow: 0 6px 20px #000a;
+}
+body.sur-casino .site-header :is(a, .logo, p, span, button:not(.btn)) { color: var(--casino-ivoire); }
+body.sur-casino .site-header :is(a, button:not(.btn)):hover { color: var(--casino-or); }
+body.sur-casino .site-header .nav__utilisateur { color: var(--casino-or); }
+body.sur-casino .site-header .btn {
+  color: var(--casino-nuit);
+  background: linear-gradient(180deg, #fff0a8, var(--casino-or) 55%, #c99a1c);
+  border: 1px solid #fff3b8;
+  box-shadow: 0 2px 0 #8a6a10;
+}
+body.sur-casino .site-header .btn:hover { color: var(--casino-nuit); background: #fff0a8; }
+body.sur-casino .site-header .btn--discret {
+  color: var(--casino-ivoire);
+  background: transparent;
+  border: 1px solid var(--casino-or);
+  box-shadow: none;
+}
+body.sur-casino .site-header .btn--discret:hover { color: var(--casino-or); background: #ffffff14; }
+
+/* Guirlande d'ampoules sous le header et au-dessus du footer */
+body.sur-casino .site-header::after,
+body.sur-casino .site-footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: radial-gradient(circle, var(--casino-or) 2.5px, transparent 3px) 0 0 / 22px 8px repeat-x;
+  animation: ampoules 1.4s steps(2) infinite;
+  pointer-events: none;
+}
+body.sur-casino .site-header::after { bottom: -12px; }
+body.sur-casino .site-footer::before { top: -12px; }
+
+body.sur-casino .site-footer {
+  position: relative;
+  background: linear-gradient(180deg, #5a0d1a, var(--casino-velours));
+  color: var(--casino-ivoire);
+  border-top: 3px solid var(--casino-or);
+}
+body.sur-casino .site-footer :is(p, strong, span) { color: var(--casino-ivoire); }
+body.sur-casino .site-footer a { color: var(--casino-or); }
+
+
+/* ---------- 3. Machine à sous ---------- */
+.machine-zone { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.machine { display: flex; align-items: center; gap: var(--space-3); }
+
+.machine__corps {
+  position: relative;
+  padding: var(--space-4) var(--space-5);
+  border: 4px solid var(--casino-or);
+  border-radius: 22px;
+  text-align: center;
+  background: linear-gradient(180deg, #c42440 0%, var(--casino-velours) 45%, #4d0b17 100%);
+  box-shadow: 0 10px 0 #2d0610, 0 18px 34px #000a, inset 0 2px 0 #ffffff40;
+}
+.machine__titre {
+  max-width: none;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-neon);
+  font-size: var(--fs-lg);
+  letter-spacing: 0.08em;
+  color: var(--casino-or);
+  text-shadow: var(--halo-or);
+  animation: neon-scintille 5s infinite;
+}
+.machine__rouleaux {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #1a0a0e;
+  box-shadow: inset 0 4px 12px #000, 0 0 0 3px #00000066;
+}
+.rouleau {
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 14vw, 68px);
+  height: clamp(68px, 18vw, 88px);
+  overflow: hidden;
+  border-radius: 8px;
+  font: 700 clamp(2.2rem, 7vw, 3rem) / 1 var(--font-deco);
+  color: var(--casino-nuit);
+  background: linear-gradient(180deg, #c9b98e 0%, #fffdf2 18%, var(--casino-ivoire) 50%, #fffdf2 82%, #c9b98e 100%);
+}
+.rouleau[data-s="♥"],
+.rouleau[data-s="♦"],
+.rouleau[data-s="7"] { color: #C0182F; }
+.rouleau.tourne .rouleau__symbole { filter: blur(1.5px); animation: rouleau-defile 0.12s linear infinite; }
+.rouleau:not(.tourne) .rouleau__symbole { animation: rouleau-arret 0.3s var(--ease); }
+
+.machine__etat {
+  max-width: 26ch;
+  margin: var(--space-3) auto 0;
+  font-size: var(--fs-sm);
+  color: var(--casino-ivoire);
+}
+.machine__muet {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  background: #00000040;
+  border: 1px solid var(--casino-or);
+  border-radius: var(--radius-jeton);
+  cursor: pointer;
+}
+.machine.jackpot .machine__corps { animation: jackpot-flash 0.4s steps(2) 6; }
+
+@keyframes rouleau-defile { from { transform: translateY(-30%); } to { transform: translateY(30%); } }
+@keyframes rouleau-arret  { 0% { transform: translateY(-35%); } 60% { transform: translateY(8%); } 100% { transform: translateY(0); } }
+@keyframes jackpot-flash  {
+  0%   { box-shadow: 0 10px 0 #2d0610, 0 18px 34px #000a; }
+  100% { box-shadow: 0 10px 0 #2d0610, 0 0 50px 10px var(--casino-or); }
+}
+
+
+/* ---------- 4. Levier ---------- */
+.levier {
+  --tirage: 0;
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 190px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.levier.bas { --tirage: 1; }
+.levier:active { cursor: grabbing; }
+.levier:disabled { cursor: not-allowed; filter: grayscale(0.8) brightness(0.6); }
+.levier:focus-visible { outline: 3px solid var(--casino-or); outline-offset: 4px; border-radius: 10px; }
+
+.levier__socle {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  translate: -50% 0;
+  width: 34px;
+  height: 40px;
+  border: 2px solid #fff3b8;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #8a6a10, var(--casino-or), #8a6a10);
+  box-shadow: 0 4px 10px #000a;
+}
+.levier__tige {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  width: 10px;
+  top: calc(34px + var(--tirage) * 80px);
+  bottom: 50px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #9a9a9a, #fff, #8a8a8a);
+}
+.levier__boule {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  top: calc(var(--tirage) * 80px);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a9b, #d4142e 45%, #6d0414);
+  box-shadow: 0 6px 12px #000a, inset 0 -4px 6px #0006;
+}
+/* Retour du levier : ressort. Descente : rapide. Pendant le glissement : instantané. */
+.levier__tige, .levier__boule { transition: top 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.levier.bas .levier__tige, .levier.bas .levier__boule { transition: top 0.18s ease-in; }
+.levier.glisse .levier__tige, .levier.glisse .levier__boule { transition: none; }
+
+
+/* ---------- 5. Jetons, croupier, bilan ---------- */
+.tcg-tableau {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) 1fr;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+.tcg-jetons,
+.croupier {
+  padding: var(--space-4) var(--space-5);
+  border: 3px double var(--casino-or);
+  border-radius: var(--radius-carte);
+  background: color-mix(in srgb, var(--casino-nuit) 62%, transparent);
+}
+.tcg-jetons p { margin: 0; }
+.tcg-jetons__titre { font-size: var(--fs-sm); color: var(--texte-doux); }
+.tcg-jetons__nombre { display: flex; align-items: center; gap: var(--space-3); font-size: var(--fs-xl); }
+.tcg-jetons__serie { margin-top: var(--space-2) !important; }
+.tcg-jetons__note { margin-top: var(--space-3) !important; font-size: var(--fs-xs); color: var(--texte-doux); }
+.tcg-jeton-icone {
+  width: 1.1em;
+  height: 1.1em;
+  border: 3px dashed #fff3b8;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd34e 55%, #c99a1c);
+  box-shadow: 0 3px 0 #8a6a10;
+}
+
+.croupier__tete { display: flex; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-3); }
+.croupier__avatar { font-size: 2rem; line-height: 1; }
+.croupier__bulle { margin: 0; max-width: none; }
+.croupier__paris { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-2); }
+.croupier__paris legend { padding: 0; margin-bottom: var(--space-2); font-size: var(--fs-sm); color: var(--texte-doux); }
+.croupier__pari {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  text-align: left;
+  font: 500 var(--fs-sm) var(--font-texte);
+  color: var(--casino-ivoire);
+  background: transparent;
+  border: 1px solid var(--ligne);
+  border-radius: var(--radius-carte);
+  cursor: pointer;
+}
+.croupier__pari:hover:not(:disabled) { background: color-mix(in srgb, var(--casino-or) 15%, transparent); }
+.croupier__pari.actif { background: var(--casino-velours); border-color: var(--casino-or); }
+.croupier__pari:disabled { opacity: 0.5; cursor: not-allowed; }
+.croupier__cote { font-family: var(--font-chiffres); color: var(--casino-or); white-space: nowrap; }
+.croupier__mises { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.tcg-chip:disabled { opacity: 0.4; cursor: not-allowed; }
+.croupier__calcul { margin-top: var(--space-3); font-size: var(--fs-sm); color: var(--texte-doux); }
+.croupier__calcul summary { cursor: pointer; }
+
+.tcg-bilan { max-width: 60ch; margin: 0; text-align: center; color: var(--casino-or); }
+
+
+/* ---------- 6. Pluie de jetons ---------- */
+.pluie-jetons { position: fixed; inset: 0; z-index: 1100; overflow: hidden; pointer-events: none; }
+.pluie-jetons__piece {
+  position: absolute;
+  top: 0;
+  border: 3px dashed #fff3b8;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd34e 55%, #c99a1c);
+  box-shadow: 0 2px 0 #8a6a10;
+  animation: pluie-jetons linear forwards;
+}
+@media (prefers-reduced-motion: reduce) { .pluie-jetons { display: none; } }
+
+
+/* ---------- 7. Responsive ---------- */
+@media (max-width: 800px) {
+  .tcg-tableau { grid-template-columns: 1fr; }
+  .tcg-entete { justify-content: center; text-align: center; }
+}
+@media (max-width: 480px) {
+  .machine__corps { padding: var(--space-3); }
+  .levier { width: 40px; }
+}

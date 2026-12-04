@@ -1,0 +1,138 @@
+/* « Le pingouin prend la page » : mode plateforme joué sur la vraie page.
+   S'appuie sur les variables de charte.css. */
+
+/* ---------- Bouton d'entrée (en-tête) ---------- */
+.nav .nav__jeu { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4);
+  border: var(--filet-or); background: none; color: var(--lien); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.nav .nav__jeu:hover { background: var(--musee-accent); color: var(--musee-fond); }
+
+/* ---------- La page devient le niveau ---------- */
+/* L'en-tête collant glisserait sous les pieds du pingouin : en jeu, il fait partie du décor. */
+body.jeu-actif .site-header { position: static; backdrop-filter: none; }
+
+/* Bord haut solide, visible : or = sol, magenta = trampoline, cyan = bouton qui se déclenche */
+body.jeu-actif .jeu-sol { box-shadow: inset 0 3px 0 rgba(184, 146, 58, 0.9); }
+body.jeu-actif .jeu-sol.jeu-rebond { box-shadow: inset 0 4px 0 var(--casino-magenta); }
+body.jeu-actif .jeu-sol.jeu-bouton { box-shadow: inset 0 4px 0 var(--casino-cyan); }
+body.jeu-actif .jeu-sol.jeu-flash { animation: jeu-ecrase 0.28s var(--ease); }
+@keyframes jeu-ecrase { 0% { transform: scaleY(1); } 35% { transform: scaleY(0.82); } 100% { transform: scaleY(1); } }
+
+/* Le jeu écrit dans la page : les salles observées se marquent */
+.salle.jeu-visitee { background: color-mix(in srgb, var(--musee-accent) 12%, transparent); }
+.salle[data-jeu-progres] h3::after { content: ' · ' attr(data-jeu-progres); font: 600 var(--fs-sm) var(--font-texte); color: var(--texte-doux); }
+.salle.jeu-visitee h3::after { content: ' ✓ visitée'; color: var(--lien); }
+
+/* ---------- Calque de jeu (coordonnées « document », il défile avec la page) ---------- */
+.jeu-calque { position: absolute; left: 0; top: 0; width: 100%; height: 0; z-index: 60; pointer-events: none; }
+.jeu-pingu { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; visibility: hidden; will-change: transform;
+  user-select: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25)); }
+.jeu-luciole { position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; will-change: transform;
+  background: radial-gradient(circle, #fff 0 18%, #ffd34d 28%, rgba(191, 230, 255, 0.55) 60%, transparent 72%); }
+
+.jeu-jeton { position: absolute; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
+  font: 700 16px/1 var(--font-texte); color: #1a1a1a; border: 2px solid #fff; box-shadow: 0 0 0 2px #1a1a1a; }
+.jeu-jeton--neuf { background: #ffd34d; animation: jeu-brille 1.2s ease-in-out infinite alternate; }
+.jeu-jeton--juste { background: #7be3a1; }
+.jeu-jeton--rate { background: #f0b0a0; }
+@keyframes jeu-brille { from { transform: scale(0.92); box-shadow: 0 0 0 2px #1a1a1a, 0 0 6px #ffd34d; } to { transform: scale(1.08); box-shadow: 0 0 0 2px #1a1a1a, 0 0 18px #ffd34d; } }
+
+/* ---------- Bandeau de jeu ---------- */
+.jeu-hud { position: fixed; top: var(--space-3); left: 50%; transform: translateX(-50%); z-index: 120;
+  display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; justify-content: center;
+  max-width: calc(100vw - 1.5rem); padding: var(--space-2) var(--space-4);
+  background: var(--musee-fond); border: var(--filet-or); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
+.jeu-hud p { margin: 0; font-size: var(--fs-sm); }
+.jeu-hud__obj { font-weight: 600; }
+.jeu-hud__fleche { display: inline-block; min-width: 1.2em; font-size: var(--fs-md); color: var(--lien); }
+.jeu-hud__score { color: var(--texte-doux); white-space: nowrap; }
+.jeu-hud .btn { padding-block: var(--space-1); }
+
+/* ---------- Commandes tactiles (écrans tactiles uniquement) ---------- */
+.jeu-pad { display: none; position: fixed; right: 12px; bottom: 12px; z-index: 120; gap: 8px; touch-action: none; }
+.jeu-pad button { width: 56px; height: 56px; border: var(--filet-or); border-radius: 50%; background: color-mix(in srgb, var(--musee-fond) 90%, transparent);
+  color: var(--musee-texte); font-size: 22px; touch-action: none; user-select: none; }
+.jeu-pad button:active { background: var(--musee-accent); color: var(--musee-fond); }
+@media (pointer: coarse) { .jeu-pad { display: flex; flex-wrap: wrap; justify-content: flex-end; max-width: 190px; } }
+
+/* ---------- Fiche d'œuvre / fin ---------- */
+.jeu-fond { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: var(--space-4);
+  background: color-mix(in srgb, var(--musee-texte) 60%, transparent); animation: jeu-fondu var(--duree-base) var(--ease); }
+.jeu-panneau { width: min(100%, 44rem); max-height: 90vh; overflow: auto; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-5); align-items: center; padding: var(--space-6); background: var(--musee-fond); color: var(--musee-texte); border: var(--filet-or); }
+.jeu-panneau--fin { grid-template-columns: 1fr; text-align: center; }
+.jeu-panneau h2 { margin: 0 0 var(--space-3); font-size: var(--fs-lg); }
+.jeu-panneau p { margin: 0 0 var(--space-3); }
+.jeu-panneau .cartel { border: 0; padding: 0; }
+.jeu-choix { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); }
+.jeu-panneau--fin .jeu-choix { justify-content: center; }
+.jeu-gros { font: 700 clamp(3rem, 10vw, 6rem)/1 var(--font-titre); color: transparent; -webkit-text-stroke: 1.5px var(--musee-accent); }
+.jeu-visuel { margin: 0; padding: var(--space-3); border: var(--filet-or); }
+.jeu-visuel img { display: block; width: 100%; max-height: 14rem; object-fit: contain; }
+@media (max-width: 680px) { .jeu-panneau { grid-template-columns: 1fr; } .jeu-visuel { max-width: 14rem; } }
+@keyframes jeu-fondu { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Matériaux : la glace (titre du héros, cadres d'images) ---------- */
+body.jeu-actif .jeu-sol.jeu-glace { box-shadow: inset 0 4px 0 #9fdcff; }
+body.jeu-actif .hero h1.jeu-glace { text-shadow: 0 0 18px rgba(159, 220, 255, 0.9); }
+body.jeu-actif .frise__visuel.jeu-glace { background: color-mix(in srgb, #bfe9ff 25%, var(--musee-fond)); }
+
+/* ---------- Éclats (points bonus) ---------- */
+.jeu-gemme { position: absolute; width: 18px; height: 18px; border-radius: 3px; rotate: 45deg;
+  background: linear-gradient(135deg, #fff 0 25%, #7be3ff 45%, var(--casino-cyan) 100%);
+  border: 1.5px solid #1a1a1a; box-shadow: 0 0 10px var(--casino-cyan);
+  animation: jeu-gemme-flotte 1.4s ease-in-out infinite alternate; }
+.jeu-gemme--prise { animation: jeu-gemme-pop 0.35s ease-out forwards; }
+@keyframes jeu-gemme-flotte { from { translate: 0 -3px; } to { translate: 0 3px; } }
+@keyframes jeu-gemme-pop { from { scale: 1; opacity: 1; } to { scale: 2.2; opacity: 0; } }
+
+/* ---------- Bugs ---------- */
+.jeu-bug { position: absolute; left: 0; top: 0; width: 30px; height: 22px; will-change: transform; }
+.jeu-bug__corps { display: block; overflow: visible; transform-origin: 50% 100%; }
+.jeu-bug__pattes { animation: jeu-bug-pattes 0.25s steps(2) infinite; }
+@keyframes jeu-bug-pattes { from { transform: translateX(-1px); } to { transform: translateX(1px); } }
+.jeu-bug--ecrase .jeu-bug__corps { animation: jeu-bug-ecrase 0.5s ease-out forwards; }
+.jeu-bug--ecrase .jeu-bug__pattes { animation: none; }
+@keyframes jeu-bug-ecrase { 0% { transform: scale(1, 1); opacity: 1; } 30% { transform: scale(1.5, 0.25); opacity: 1; } 100% { transform: scale(1.8, 0.1); opacity: 0; } }
+
+/* ---------- Courants d'air ascendants (pour remonter) ---------- */
+.jeu-courant { position: absolute; pointer-events: none; opacity: 0.55;
+  background: repeating-linear-gradient(to top, rgba(46, 242, 255, 0.35) 0 14px, rgba(46, 242, 255, 0.05) 14px 40px);
+  background-size: 100% 40px; animation: jeu-courant-monte 0.7s linear infinite;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent); }
+@keyframes jeu-courant-monte { from { background-position: 0 0; } to { background-position: 0 -40px; } }
+
+/* ---------- Particules (canvas fixe) ---------- */
+.jeu-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 110; pointer-events: none; }
+
+/* ---------- Rail de progression ---------- */
+.jeu-rail { position: fixed; right: 6px; top: 14vh; height: 60vh; width: 6px; z-index: 110; pointer-events: none;
+  background: rgba(26, 26, 26, 0.3); border-radius: 3px; }
+.jeu-rail__point { position: absolute; left: 50%; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%);
+  background: #ffd34d; border: 1.5px solid #1a1a1a; }
+.jeu-rail__point--juste { background: #7be3a1; }
+.jeu-rail__point--rate { background: #f0b0a0; }
+.jeu-rail__pingu { position: absolute; left: 50%; width: 14px; height: 14px; border-radius: 50%; transform: translate(-50%, -50%);
+  background: var(--musee-texte); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--musee-texte); }
+
+/* ---------- Bandeau : combo, aides ---------- */
+.jeu-hud__score strong { color: var(--musee-texte); }
+.jeu-hud__combo { color: var(--casino-magenta) !important; }
+.jeu-hud .btn[aria-pressed="true"] { opacity: 0.6; }
+
+/* ---------- Introduction, pause, bilan ---------- */
+.jeu-panneau--texte { grid-template-columns: 1fr; }
+.jeu-touches { margin: 0 0 var(--space-3); padding: 0; list-style: none; display: grid; gap: var(--space-2); font-size: var(--fs-sm); }
+.jeu-touches kbd { display: inline-block; min-width: 1.6em; padding: 0.1em 0.4em; text-align: center;
+  font: 600 var(--fs-xs) var(--font-texte); border: var(--filet-or); border-bottom-width: 3px; background: var(--musee-fond); }
+.jeu-etoiles { margin: 0 0 var(--space-2); font-size: 2.2rem; line-height: 1; color: var(--musee-accent); letter-spacing: 0.15em; }
+.jeu-bilan { display: grid; gap: var(--space-2); max-width: 22rem; margin: var(--space-4) auto; padding: 0; text-align: left; }
+.jeu-bilan > div { display: flex; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-1); border-bottom: var(--filet-fin); }
+.jeu-bilan dt { color: var(--texte-doux); }
+.jeu-bilan dd { margin: 0; font-weight: 600; }
+.jeu-bilan__total { font-size: var(--fs-md); border-bottom: var(--filet-or) !important; }
+
+/* ---------- Préférences d'animation réduites ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body.jeu-actif .jeu-sol.jeu-flash, .jeu-jeton--neuf, .jeu-fond, .jeu-gemme, .jeu-bug__pattes, .jeu-courant { animation: none; }
+}

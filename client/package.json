@@ -10,7 +10,8 @@
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "sees-litha-coffee-loader": "file:vendor/sees-litha-coffee-loader-1.0.1.tgz"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
