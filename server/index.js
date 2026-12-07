@@ -1,6 +1,6 @@
 
 import 'dotenv/config';
-import { erreurDb } from './db.js';
+import { erreurDb, infoDb } from './db.js';
 import express from 'express';
 import cors from 'cors';
 import path from 'node:path';
@@ -40,7 +40,7 @@ app.get('/api/frise', (_req, res) => res.json(frise));
 app.get('/api/cartes', (_req, res) => res.json(cartes));
 
 app.get('/api/debug', (_req, res) => {
-  res.json({ erreurDb, surVercel: Boolean(process.env.VERCEL) });
+  res.json({ erreurDb, infoDb, surVercel: Boolean(process.env.VERCEL) });
 });
 // API inconnue
 app.use('/api', (_req, res) => {

@@ -1,20 +1,43 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const source = path.join(process.cwd(), 'data', 'musee.db');   // adapte le chemin
+// Chemin "statique" vers ta base : adapte './data/musee.db' à son emplacement réel,
+// à partir du dossier de ce fichier (server/)
+let source = fileURLToPath(new URL('./data/musee.db', import.meta.url));
+
 export let erreurDb = null;
+export let infoDb = null;
 let db = null;
+
+function trouverBases(dossier, profondeur = 4, trouves = []) {
+  if (profondeur < 0) return trouves;
+  let entrees = [];
+  try { entrees = fs.readdirSync(dossier, { withFileTypes: true }); } catch { return trouves; }
+  for (const e of entrees) {
+    if (['node_modules', '.v8-cache', '___vc', '.git'].includes(e.name)) continue;
+    const p = path.join(dossier, e.name);
+    if (e.isDirectory()) trouverBases(p, profondeur - 1, trouves);
+    else if (/\.(db|sqlite3?)$/i.test(e.name)) trouves.push(p);
+  }
+  return trouves;
+}
 
 try {
   const { default: Database } = await import('better-sqlite3');
   let chemin = source;
 
   if (process.env.VERCEL) {
-    chemin = path.join(os.tmpdir(), 'musee.db');
     if (!fs.existsSync(source)) {
-      throw new Error(`Base introuvable : ${source} | dossier : ${fs.readdirSync(process.cwd()).join(', ')}`);
+      const trouvees = trouverBases(process.cwd());
+      if (!trouvees.length) {
+        throw new Error(`Aucune base dans le déploiement. Attendue : ${source} | contenu de server : ${fs.readdirSync(path.dirname(source)).join(', ')}`);
+      }
+      source = trouvees[0];            // on utilise la première trouvée
     }
+    infoDb = `base utilisée : ${source}`;
+    chemin = path.join(os.tmpdir(), 'musee.db');
     if (!fs.existsSync(chemin)) fs.copyFileSync(source, chemin);
   }
 
