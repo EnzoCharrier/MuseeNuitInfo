@@ -9,7 +9,7 @@ let source = fileURLToPath(new URL('./data/musee.db', import.meta.url));
 
 export let erreurDb = null;
 export let infoDb = null;
-let db = null;
+let sqlite = null;
 
 function trouverBases(dossier, profondeur = 4, trouves = []) {
   if (profondeur < 0) return trouves;
@@ -41,10 +41,23 @@ try {
     if (!fs.existsSync(chemin)) fs.copyFileSync(source, chemin);
   }
 
-  db = new Database(chemin);
+  sqlite = new Database(chemin);
 } catch (e) {
   erreurDb = String(e?.message || e);
   console.error('[db]', erreurDb);
 }
+
+// Adaptateur : imite l'API de mysql2/promise (db.query renvoie [rows, fields])
+const db = {
+  async query(sql, params = []) {
+    if (!sqlite) throw new Error(erreurDb || 'Base de données indisponible');
+    const stmt = sqlite.prepare(sql);
+    if (stmt.reader) {
+      return [stmt.all(...params), []];
+    }
+    const info = stmt.run(...params);
+    return [{ insertId: Number(info.lastInsertRowid), affectedRows: info.changes }, []];
+  },
+};
 
 export default db;
